@@ -11,7 +11,11 @@ V 1.32.1 092023
 ===========================================
 V 1.53.2
 - Unity 6000.3 LTS as submission and base version
-- Replaced the discontinued Unity package with Microsoft NuGet libraries.
-- Added the managed dependencies, native codecs, keyword runtimes and Linux OpenSSL adapters.
-- Removed the retired language understanding extension and unavailable Windows x86,
-  UWP x86 and ARM32, and Android x86 binaries.
+- updated Microsoft Azure SDK to latest NuGet verions and removed discontinued Unity package
+- added runtime tokens authentificaiton support
+- (see updated documentation for these)
+
+Demo scenes:
+- use shared Azure settings for the current play session
+- updated with latest SDK
+- 

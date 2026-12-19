@@ -27,9 +27,11 @@ Several configuration options are exposed in the Inspector, all should have hope
 							https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/display-text-format
 							)
 
-	* Language code:	- see https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/language-support for all languages support
-						- selectable list of all codes is provided for convenience, note that identifiers contain '_' instead of needed '-' in their names
-							you can convert from the LanguageCode enum to valid BCP-47 string using LanguageCode.ToBCP_47String() exetension method
+    * Language code
+        LanguageCode lists the real-time transcription locales for SpeechRecognizer.
+        Use languageCode.ToBCP_47String() to convert cs_CZ to cs-CZ, for example.
+        New entries follow zu_ZA to preserve existing scene and prefab values.
+        See https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=stt
 
 	* Segmentation Silence Timeout Ms and Initial Silence Timeout Ms:
 						- these can be set to improve quality and frequency of results / detected sentences and paragraphs for continuos recognition:
@@ -38,7 +40,7 @@ Several configuration options are exposed in the Inspector, all should have hope
 ----------------------------------------------------------------
 * AudioStreamSpeechCerulean.totalBilledSeconds:
 					- only accessible via scripting as a static variable, updated after each successfull recognition attempt with the Duration of the audio the service considered for recognition
-					- updated by each component, loaded/saved in Awake/OnApplicationQuit from/to PlayerPrefs of the running application
+					- updated by each component, loaded/saved in Awake/OnDestroy from/to PlayerPrefs of the running application
 					- please see also demo scenes for usage
 
 ----------------------------------------------------------------

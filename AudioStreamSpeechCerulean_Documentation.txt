@@ -26,21 +26,90 @@ See https://learn.microsoft.com/azure/ai-services/speech-service/quickstarts/set
 
 See Third-Party Notices.txt before distributing your application.
 
-All components use subscription key and region for authentication currently *only*
+Azure Speech configuration
+-------------------------------------------------------------------------------
 
-( please refer to Azure documentation on how to create needed Resource group and Speech service;
-https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/get-started-speech-to-text, resp.
-https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/get-started-text-to-speech also point to required Azure resources
-)
+Recognition, synthesis and voice discovery use the same configuration rules.
+Existing Subscription Key and Region settings continue to work.
 
-Subscription Key and Region values can be set on each respective component, OR alternatively -
-if 'SPEECH_KEY' and 'SPEECH_REGION' environment variables are set, their values will be used for authentication instead.
+1. Select the destination. Set region (for example, westeurope) or endpoint on the
+   component. An endpoint takes priority over a region. Use a trusted, absolute
+   HTTPS or WSS Speech SDK endpoint for the operation. Endpoint query parameters
+   take priority over SDK settings. Keep credentials out of the URL.
+   microphoneEndpointId and outputEndpointId select local audio devices.
 
-After setting all/needed properties, either set 'Auto Start', or call .StartSpeech() via scripting to run the component,
-standard Unity events are used for all notifications afterwards.
+2. Use subscriptionKey for local development. For distributed apps, keep the key
+   on your backend. This flow requires no Azure login or OAuth flow in Unity.
 
-It's possible to supply your own SpeechRecognizer / SpeechSynthesizer as a parameter to .StartSpeech(...);
-All custom settings on the component are then ignored since the whole respective config is provided as part of the custom configuration.
+Short-lived tokens through a backend
+-------------------------------------------------------------------------------
+
+Set SPEECH_KEY and SPEECH_REGION on the server. Protect the HTTPS route with
+your app's session middleware (requireUser). This Node.js / Express example
+exchanges the key for a raw Speech token.
+
+    app.get("/speech-token", requireUser, async (req, res) => {
+        const { SPEECH_REGION, SPEECH_KEY } = process.env;
+        const url = "https://" + SPEECH_REGION + ".api.cognitive.microsoft.com/sts/v1.0/issueToken";
+        const reply = await fetch(url, {
+            method: "POST",
+            headers: { "Ocp-Apim-Subscription-Key": SPEECH_KEY },
+            body: ""
+        });
+        if (!reply.ok) return res.sendStatus(502);
+        res.set("Cache-Control", "no-store").type("text/plain").send(await reply.text());
+    });
+
+In Unity, set speech.region to the same region and disable autoStart. Run this
+coroutine once after app sign-in. Replace the URL and GetSessionToken() with
+your backend URL and app session credential. Import System.Collections and
+UnityEngine.Networking.
+
+    IEnumerator RunSpeech()
+    {
+        bool started = false;
+        while (true)
+        {
+            using (var request = UnityWebRequest.Get("https://example.com/speech-token"))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + GetSessionToken());
+                request.timeout = 15;
+                yield return request.SendWebRequest();
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    Debug.LogWarning("Speech token request failed. Retrying in 15 seconds.");
+                    yield return new WaitForSecondsRealtime(15);
+                    continue;
+                }
+                speech.SetAuthorizationToken(request.downloadHandler.text);
+            }
+            if (!started && !speech.StartSpeech()) yield break;
+            started = true;
+            yield return new WaitForSecondsRealtime(9 * 60);
+        }
+    }
+
+Speech tokens last ten minutes. Renew after nine minutes on each component.
+SetAuthorizationToken takes the raw token without a Bearer prefix and updates
+active clients, including continuous recognition. Unity does not serialize it.
+On sign-out, stop the coroutine and speech, then call SetAuthorizationToken("").
+
+Environment settings
+    SPEECH_KEY or SPEECH_TOKEN with SPEECH_REGION or SPEECH_ENDPOINT overrides
+    the component settings as a group. SPEECH_ENDPOINT takes priority over
+    SPEECH_REGION. A runtime token can also use an environment destination alone.
+    Credential priority is runtime token, environment token, then key.
+    Environment credentials are never copied to serialized fields.
+    The component reads the environment at the start of each operation.
+
+Use autoStart or call StartSpeech(). The existing UnityEvents report results,
+completion and errors. If you pass a configured SpeechRecognizer or SpeechSynthesizer
+to StartSpeech, it supplies its own authentication and audio settings. Refresh its
+token directly. The component disposes the client when the operation finishes.
+
+https://learn.microsoft.com/dotnet/api/microsoft.cognitiveservices.speech.speechconfig.fromendpoint
+https://learn.microsoft.com/dotnet/api/microsoft.cognitiveservices.speech.speechconfig.fromauthorizationtoken
+https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech#authentication
 
 Please also refer to demo scenes and 'AudioStreamSpeechCerulean_SpeechRecognition' and 'AudioStreamSpeechCerulean_SpeechSynthesis' for more
 
