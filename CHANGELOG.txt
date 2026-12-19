@@ -18,4 +18,6 @@ V 1.53.2
 Demo scenes:
 - use shared Azure settings for the current play session
 - updated with latest SDK
-- 
+- added Rover Rescue and Vault Code with optional speech and offline controls
+- made Telephone opt-in and limited it to five passes with a transcript history
+- updated navigation, speech settings, transcript display and audio playback
