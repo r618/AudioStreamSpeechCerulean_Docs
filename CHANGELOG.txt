@@ -7,3 +7,10 @@ V 1.32.1 092023
 - updated MS SDK & demo builds
 - asset's version is following version of the Microsoft.CognitiveServices.Speech unitypackage with which it was released
 - cosmetic UI changes
+
+===========================================
+V 1.53.2
+- Replaced the discontinued Unity package with Microsoft NuGet libraries.
+- Added the managed dependencies, native codecs, keyword runtimes and Linux OpenSSL adapters.
+- Removed the retired language understanding extension and unavailable Windows x86,
+  UWP x86 and ARM32, and Android x86 binaries.

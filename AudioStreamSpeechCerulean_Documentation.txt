@@ -1,15 +1,30 @@
-::o2.2o23::2020 LTS+
+AudioStreamSpeechCerulean | .NET Standard 2.1
 -------------------------------------------------------------------------------
 
-The asset is a user friendly Unity interface for basic speech recognition and synthesis parts of Microsoft Cognitive Services Speech SDK hosted on Azure platform
-    - for speech services overview please see https://speech.microsoft.com/portal
+The asset provides speech recognition and synthesis through Azure Speech.
+https://speech.microsoft.com/portal
 
-Microsoft Cognitive Service Speech SDK is distributed with the asset and latest version can be downloaded from https://aka.ms/csspeech/unitypackage
-    - SDK is hosted at https://github.com/Azure-Samples/cognitive-services-speech-sdk 
-    - please refer also to 
-        https://github.com/Azure-Samples/cognitive-services-speech-sdk/tree/master/quickstart/csharp/unity/text-to-speech
-        https://github.com/Azure-Samples/cognitive-services-speech-sdk/tree/master/quickstart/csharp/unity/from-microphone
-    for more about Unity integration
+SpeechSDK includes the managed and native libraries from Microsoft NuGet packages.
+Microsoft ended its Unity package after 1.44. This asset maintains the Unity integration.
+https://www.nuget.org/packages/Microsoft.CognitiveServices.Speech/1.53.2
+https://learn.microsoft.com/azure/ai-services/speech-service/releasenotes
+
+Use the .NET Standard 2.1 API compatibility level. Keep SpeechSDK/Plugins/Managed
+and the plug-ins for your Editor and player platforms. Unity must select exactly
+one Microsoft.CognitiveServices.Speech.csharp.dll for each target.
+
+Included targets
+    Windows x64, Linux x64 and macOS Intel or Apple Silicon (Editor and player)
+    UWP x64 and ARM64
+    Android ARMv7, ARM64 and x86_64 (minimum API level 26)
+    iOS ARM64 devices
+
+Windows requires the Microsoft Visual C++ runtime. Linux requires glibc, libuuid,
+ALSA, OpenSSL and CA certificates. Install GStreamer for the optional codec on
+Windows or Linux. For microphone input, configure the platform permissions.
+See https://learn.microsoft.com/azure/ai-services/speech-service/quickstarts/setup-platform
+
+See Third-Party Notices.txt before distributing your application.
 
 All components use subscription key and region for authentication currently *only*
 
