@@ -10,6 +10,7 @@ V 1.32.1 092023
 
 ===========================================
 V 1.53.2
+- Unity 6000.3 LTS as submission and base version
 - Replaced the discontinued Unity package with Microsoft NuGet libraries.
 - Added the managed dependencies, native codecs, keyword runtimes and Linux OpenSSL adapters.
 - Removed the retired language understanding extension and unavailable Windows x86,
