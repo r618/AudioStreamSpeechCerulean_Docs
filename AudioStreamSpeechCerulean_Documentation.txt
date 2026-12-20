@@ -21,10 +21,60 @@ Included targets
 
 Windows requires the Microsoft Visual C++ runtime. Linux requires glibc, libuuid,
 ALSA, OpenSSL and CA certificates. Install GStreamer for the optional codec on
-Windows or Linux. For microphone input, configure the platform permissions.
+Windows or Linux. Configure network and microphone access for each player
+platform, see Platform permissions below.
 See https://learn.microsoft.com/azure/ai-services/speech-service/quickstarts/setup-platform
 
 See Third-Party Notices.txt before distributing your application.
+
+Platform permissions
+-------------------------------------------------------------------------------
+
+The Speech SDK opens the network connection and the microphone in native code.
+Unity cannot detect this, so it does not add these permissions automatically.
+
+Android
+    Internet: set Player Settings > Other Settings > Internet Access to Require.
+    With Auto the app has no INTERNET permission, and every Azure request fails
+    with ConnectionFailure "DNS lookup succeeded but no address records found".
+
+    Microphone: Player Settings has no microphone option. Do both steps:
+    1. Declare the permission. Unity adds android.permission.RECORD_AUDIO only
+       when a script uses UnityEngine.Microphone. Otherwise enable Player
+       Settings > Publishing Settings > Custom Main Manifest and add this line
+       inside <manifest> in Assets/Plugins/Android/AndroidManifest.xml:
+           <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    2. Ask the user at runtime before recognition starts. Android does not ask
+       by itself:
+           using UnityEngine.Android;
+           if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
+               Permission.RequestUserPermission(Permission.Microphone);
+       Without it recognition fails with SPXERR_MIC_ERROR. After the user
+       declines twice, Android stops asking, and the user must allow the
+       microphone in Settings > Apps. See RequestMicrophone() in
+       Demo/Scripts/AudioStreamSpeechCerulean_Demo.cs.
+    To check a build, run: adb shell dumpsys package <your.package.id>
+    INTERNET and RECORD_AUDIO must be listed, and RECORD_AUDIO granted=true.
+
+iOS
+    Set Player Settings > Other Settings > Microphone Usage Description. iOS
+    asks the user the first time the microphone opens. Check that the generated
+    Xcode project's Info.plist contains NSMicrophoneUsageDescription. Without
+    it, iOS terminates the app when the microphone opens.
+
+macOS
+    Set Player Settings > Other Settings > Microphone Usage Description. macOS
+    asks the user the first time the microphone opens. When you sign with the
+    hardened runtime, add the com.apple.security.device.audio-input entitlement.
+    With App Sandbox, also add com.apple.security.network.client.
+
+UWP
+    Enable Microphone and InternetClient in Player Settings > Publishing
+    Settings > Capabilities.
+
+Windows and Linux
+    No Unity settings are needed. On Windows, the user must allow desktop apps
+    to use the microphone in Settings > Privacy & security > Microphone.
 
 Azure Speech configuration
 -------------------------------------------------------------------------------
