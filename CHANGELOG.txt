@@ -14,6 +14,7 @@ V 1.53.2
 - updated Microsoft Azure SDK to latest NuGet verions and removed discontinued Unity package
 - added runtime tokens authentificaiton support
 - (see updated documentation for these)
+- added SKILL.md instructions
 
 Demo scenes:
 - use shared Azure settings for the current play session
